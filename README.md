@@ -4,7 +4,7 @@ Python Acoustic Device Testing — loudspeaker frequency response, harmonic dist
 
 ## Documentation
 
-The English API reference covers [H1 magnitude and phase](https://mt23fieeie.github.io/pyacdete/), [single-tone THD](https://mt23fieeie.github.io/pyacdete/single-tone-thd.html), [time-domain delay](docs/cross-correlation-delay.html), and [equivalent continuous sound pressure level](https://mt23fieeie.github.io/pyacdete/spl-leq.html). GitHub Pages should publish from the `main` branch, `/docs` folder.
+The English API reference covers [H1 magnitude and phase](https://mt23fieeie.github.io/pyacdete/), [FFT single-tone THD](https://mt23fieeie.github.io/pyacdete/single-tone-thd.html), [Goertzel single-tone THD](https://mt23fieeie.github.io/pyacdete/single-tone-thd-goertzel.html), [time-domain delay](docs/cross-correlation-delay.html), and [equivalent continuous sound pressure level](https://mt23fieeie.github.io/pyacdete/spl-leq.html). GitHub Pages should publish from the `main` branch, `/docs` folder.
 
 ## Install
 
@@ -13,7 +13,7 @@ python -m pip install "./python/pyacdete[smard]"
 ```
 
 ```python
-from pyacdete.loudspeaker import cross_correlation_delay, h1_response, single_tone_thd, spl_leq
+from pyacdete.loudspeaker import cross_correlation_delay, h1_response, single_tone_thd, single_tone_thd_goertzel, spl_leq
 ```
 
 See the documentation for SMARD configuration 2000, the exact reference and microphone filenames, and the recorded result.

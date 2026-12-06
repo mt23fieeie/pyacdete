@@ -4,8 +4,6 @@ import { execFileSync } from 'node:child_process';
 import { marked } from 'marked';
 import katex from 'katex';
 
-const version = '0.1.3';
-
 const pages = [
   {
     name: 'h1_response', source: 'reference.md', file: 'index.html',
@@ -17,6 +15,14 @@ const pages = [
     name: 'single_tone_thd', source: 'reference-thd.md', file: 'single-tone-thd.html',
     description: 'Python Acoustic Device Testing — single-tone loudspeaker total harmonic distortion API.',
     summary: 'Single-tone loudspeaker total harmonic distortion API reference.',
+    reviewNotice: ''
+  },
+  {
+    name: 'single_tone_thd_goertzel', source: 'reference-thd-goertzel.md', file: 'single-tone-thd-goertzel.html',
+    description: 'Measure loudspeaker THD at selected harmonics using the Goertzel recurrence and plot the SMARD stepped-tone result.',
+    summary: 'Goertzel single-tone THD API reference.',
+    version: '0.1.4.dev0',
+    sourceDownload: 'goertzel_thd.py',
     reviewNotice: ''
   },
   {
@@ -72,6 +78,7 @@ function renderMarkdown(source) {
 }
 
 function buildPage(page) {
+  const version = page.version ?? '0.1.3';
   const { body, headings, parameters } = renderMarkdown(page.source);
   const sections = headings.filter(h => h.level === 2);
   const toc = sections.map(h => `<li><a href="#${h.id}">${h.text}</a></li>`).join('');
@@ -123,9 +130,14 @@ fs.cpSync('node_modules/katex/dist/fonts', 'docs/assets/katex/fonts', { recursiv
 const sourceDir = 'python/pyacdete/pyacdete';
 const splSource = fs.readFileSync(path.join(sourceDir, 'spl_leq.py'), 'utf8');
 const loudspeakerSource = fs.readFileSync(path.join(sourceDir, 'loudspeaker.py'), 'utf8');
-// Include the SPL implementation so the single-file download also works outside the package.
-fs.writeFileSync('docs/downloads/loudspeaker.py', loudspeakerSource.replace('from .spl_leq import spl_leq', () => splSource.trimEnd()));
+const goertzelSource = fs.readFileSync(path.join(sourceDir, 'goertzel_thd.py'), 'utf8');
+// Inline both measurement modules so the download works outside the package.
+fs.writeFileSync('docs/downloads/loudspeaker.py', loudspeakerSource
+  .replace('from .goertzel_thd import single_tone_thd_goertzel', () => goertzelSource.trimEnd())
+  .replace('from .spl_leq import spl_leq', () => splSource.trimEnd()));
 fs.writeFileSync('docs/downloads/spl_leq.py', splSource);
+fs.writeFileSync('docs/downloads/goertzel_thd.py', goertzelSource);
+fs.copyFileSync('python/pyacdete/examples/goertzel_thd/run_smard.py', 'docs/downloads/run_smard.py');
 execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['scripts/build_spl_example.py'], { stdio: 'inherit' });
 fs.copyFileSync('python/pyacdete/examples/smard_delay_example.py', 'docs/downloads/smard_delay_example.py');
 for (const page of pages) buildPage(page);
