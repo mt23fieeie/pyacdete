@@ -7,10 +7,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy import signal
 
+from .gcc_phat import gcc_phat_delay
 from .goertzel_thd import single_tone_thd_goertzel
 from .spl_leq import spl_leq
 
-__all__ = ["h1_response", "single_tone_thd", "single_tone_thd_goertzel", "cross_correlation_delay", "spl_leq"]
+__all__ = ["h1_response", "single_tone_thd", "single_tone_thd_goertzel", "cross_correlation_delay", "gcc_phat_delay", "spl_leq"]
 
 
 def h1_response(x, y, fs, *, mode="both", threshold=0.9,

@@ -32,6 +32,14 @@ const pages = [
     reviewNotice: ''
   },
   {
+    name: 'gcc_phat_delay', source: 'reference-gcc-phat.md', file: 'gcc-phat-delay.html',
+    description: 'Estimate loopback-to-microphone delay with GCC-PHAT. Derive phase weighting, check the lag sign, and run the SMARD example.',
+    summary: 'GCC-PHAT delay API reference.',
+    version: '0.1.5.dev0',
+    sourceDownload: 'gcc_phat.py',
+    reviewNotice: ''
+  },
+  {
     name: 'spl_leq', source: 'reference-spl.md', file: 'spl-leq.html',
     description: 'Python Acoustic Device Testing — unweighted equivalent continuous sound pressure level from mono microphone recordings, with a calibrated Yamaha MSR400 example.',
     summary: 'Unweighted equivalent continuous sound pressure level API reference.',
@@ -113,7 +121,7 @@ function buildPage(page) {
 </aside>
 <main id="main" class="document"><div class="breadcrumbs"><a href="${home}">API reference</a><span>›</span><span>loudspeaker</span></div>${sourceAction}
 ${body}
-<footer class="page-footer"><p>Python Acoustic Device Testing · pyacdete ${version}</p><p>${page.summary}</p><p>This website was built with assistance from ChatGPT.${page.reviewNotice} Please send feedback to <a href="mailto:1220010941@student.must.edu.mo">1220010941@student.must.edu.mo</a>.</p></footer>
+<footer class="page-footer"><p>Python Acoustic Device Testing · pyacdete ${version}</p><p>${page.summary}</p><p>This website was built with assistance from ChatGPT.${page.reviewNotice} Please share feedback on <a href="https://github.com/mt23fieeie/pyacdete/issues">GitHub Issues</a>.</p></footer>
 </main>
 <aside class="on-this-page" aria-label="On this page"><p>On this page</p><nav><ul>${toc}</ul></nav><a class="back-top" href="#main">Back to top ↑</a></aside>
 </div>
@@ -131,12 +139,16 @@ const sourceDir = 'python/pyacdete/pyacdete';
 const splSource = fs.readFileSync(path.join(sourceDir, 'spl_leq.py'), 'utf8');
 const loudspeakerSource = fs.readFileSync(path.join(sourceDir, 'loudspeaker.py'), 'utf8');
 const goertzelSource = fs.readFileSync(path.join(sourceDir, 'goertzel_thd.py'), 'utf8');
-// Inline both measurement modules so the download works outside the package.
+const gccSource = fs.readFileSync(path.join(sourceDir, 'gcc_phat.py'), 'utf8');
+// Inline the measurement modules so the download works outside the package.
 fs.writeFileSync('docs/downloads/loudspeaker.py', loudspeakerSource
+  .replace('from .gcc_phat import gcc_phat_delay', () => gccSource.trimEnd())
   .replace('from .goertzel_thd import single_tone_thd_goertzel', () => goertzelSource.trimEnd())
   .replace('from .spl_leq import spl_leq', () => splSource.trimEnd()));
 fs.writeFileSync('docs/downloads/spl_leq.py', splSource);
 fs.writeFileSync('docs/downloads/goertzel_thd.py', goertzelSource);
+fs.writeFileSync('docs/downloads/gcc_phat.py', gccSource);
+fs.copyFileSync('python/pyacdete/examples/gcc_phat/run_smard_gcc_phat.py', 'docs/downloads/run_smard_gcc_phat.py');
 fs.copyFileSync('python/pyacdete/examples/goertzel_thd/run_smard.py', 'docs/downloads/run_smard.py');
 execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['scripts/build_spl_example.py'], { stdio: 'inherit' });
 fs.copyFileSync('python/pyacdete/examples/smard_delay_example.py', 'docs/downloads/smard_delay_example.py');
