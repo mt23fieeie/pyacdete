@@ -22,3 +22,17 @@ containing `wgn_48kHz_ch8_DirLS.flac` and
 
 The SMARD example estimates the reference-to-microphone measurement path.
 Digital transfer magnitude is not dB SPL or an absolute sensitivity calibration.
+
+## Synchronized swept-sine response
+
+Use the played sweep or synchronized loopback as `x` and the recorded output as `y`. Keep a common time origin. Choose the signed gate in seconds to retain the fundamental and its decay.
+
+```python
+from pyacdete.loudspeaker import sss_response
+
+result = sss_response(x, y, fs, band_hz=(200, 18000), gate_s=(-0.01, 0.25))
+valid = result["valid"]
+f, H = result["frequency_hz"][valid], result["frf"][valid]
+```
+
+See the [local Genelec example](examples/sss_response/README.md) for a reproducible run with `synchronized_sweep`, the public IR subset and signed response errors. Run the test suite with `python -m unittest discover -s tests`.

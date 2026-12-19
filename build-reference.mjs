@@ -12,6 +12,14 @@ const pages = [
     reviewNotice: ' Its content has been reviewed by a human, but is not guaranteed to be free of errors.'
   },
   {
+    name: 'sss_response', source: 'reference-sss.md', file: 'sss-response.html',
+    description: 'Estimate magnitude and phase with a synchronized swept sine. Run a local Genelec 8030C impulse response example and compare the complex FRF with a known reference.',
+    summary: 'Synchronized swept-sine frequency response API reference.',
+    version: '0.1.6.dev0',
+    sourceDownload: 'sss_response.py',
+    reviewNotice: ''
+  },
+  {
     name: 'single_tone_thd', source: 'reference-thd.md', file: 'single-tone-thd.html',
     description: 'Python Acoustic Device Testing — single-tone loudspeaker total harmonic distortion API.',
     summary: 'Single-tone loudspeaker total harmonic distortion API reference.',
@@ -51,6 +59,13 @@ const pages = [
 function renderMarkdown(source) {
   const equations = [];
   let markdown = fs.readFileSync(source, 'utf8');
+  if (source === 'reference-sss.md') {
+    // Keep the editable Markdown links valid at the repository root.
+    markdown = markdown.replaceAll('](docs/', '](').replaceAll('="docs/', '="');
+    markdown = markdown.replace('<!-- sss-source -->', () =>
+      ['```python', sssSource.trimEnd(), '```'].join('\n'));
+    markdown = markdown.replace('pyacdete.loudspeaker.sss_response', 'pyacdete.loudspeaker.<wbr>sss_response');
+  }
   markdown = markdown.replace(/\$\$([\s\S]*?)\$\$/g, (_, tex) => {
     const key = `PYACDETEMATHBLOCK${equations.length}END`;
     equations.push({ key, tex: tex.trim(), display: true });
@@ -140,14 +155,19 @@ const splSource = fs.readFileSync(path.join(sourceDir, 'spl_leq.py'), 'utf8');
 const loudspeakerSource = fs.readFileSync(path.join(sourceDir, 'loudspeaker.py'), 'utf8');
 const goertzelSource = fs.readFileSync(path.join(sourceDir, 'goertzel_thd.py'), 'utf8');
 const gccSource = fs.readFileSync(path.join(sourceDir, 'gcc_phat.py'), 'utf8');
+const sssSource = fs.readFileSync(path.join(sourceDir, 'sss_response.py'), 'utf8');
 // Inline the measurement modules so the download works outside the package.
 fs.writeFileSync('docs/downloads/loudspeaker.py', loudspeakerSource
+  .replace('from .sss_response import sss_response, synchronized_sweep', () => sssSource.trimEnd())
   .replace('from .gcc_phat import gcc_phat_delay', () => gccSource.trimEnd())
   .replace('from .goertzel_thd import single_tone_thd_goertzel', () => goertzelSource.trimEnd())
   .replace('from .spl_leq import spl_leq', () => splSource.trimEnd()));
 fs.writeFileSync('docs/downloads/spl_leq.py', splSource);
 fs.writeFileSync('docs/downloads/goertzel_thd.py', goertzelSource);
 fs.writeFileSync('docs/downloads/gcc_phat.py', gccSource);
+fs.writeFileSync('docs/downloads/sss_response.py', sssSource);
+fs.copyFileSync('python/pyacdete/examples/sss_response/run_genelec_sss.py', 'docs/downloads/run_genelec_sss.py');
+execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['scripts/build_sss_example.py'], { stdio: 'inherit' });
 fs.copyFileSync('python/pyacdete/examples/gcc_phat/run_smard_gcc_phat.py', 'docs/downloads/run_smard_gcc_phat.py');
 fs.copyFileSync('python/pyacdete/examples/goertzel_thd/run_smard.py', 'docs/downloads/run_smard.py');
 execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['scripts/build_spl_example.py'], { stdio: 'inherit' });

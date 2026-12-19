@@ -2,3 +2,7 @@
 .sidebar{overflow-y:auto}
 .function-link{overflow-wrap:anywhere}
 @media(max-width:380px){.topbar-inner{gap:10px;padding:0 12px}.search-wrap{min-width:0}.search-wrap input{min-width:0;width:100%;padding-right:8px}.document p{overflow-wrap:anywhere}}
+
+.document details summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:14px}
+@media(min-width:1121px){.function-link{padding-inline:9px 1px;letter-spacing:-.25px}}
+@media(max-width:760px){.search-wrap input{padding-right:8px}.document code{overflow-wrap:anywhere}}
